@@ -9,10 +9,12 @@ import {
   HelpCircle,
   X,
   Zap,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ActiveSection, NavItem } from "@/types/dashboard";
+import { useAuth } from "@/hooks/useAuth";
 
 const navItems: NavItem[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -38,10 +40,20 @@ export const Sidebar = ({
   isMobileOpen,
   onMobileClose,
 }: SidebarProps) => {
+  const { user, signOut } = useAuth();
+
   const handleNavClick = (id: string) => {
     onSectionChange(id as ActiveSection);
     onMobileClose();
   };
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
+  // Get display name from user metadata or fallback to email
+  const displayName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'User';
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
     <>
@@ -113,22 +125,30 @@ export const Sidebar = ({
         </nav>
 
         {/* User Info */}
-        <div className="p-4 border-t border-border">
+        <div className="p-4 border-t border-border space-y-3">
           <div className="p-4 bg-secondary rounded-xl">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <span className="text-sm font-bold text-primary">JD</span>
+                <span className="text-sm font-bold text-primary">{initials}</span>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-card-foreground truncate">
-                  John Doe
+                  {displayName}
                 </p>
                 <p className="text-xs text-muted-foreground truncate">
-                  publisher@example.com
+                  {user?.email}
                 </p>
               </div>
             </div>
           </div>
+          <Button
+            variant="ghost"
+            className="w-full justify-start text-muted-foreground hover:text-destructive"
+            onClick={handleSignOut}
+          >
+            <LogOut size={18} className="mr-2" />
+            Sign Out
+          </Button>
         </div>
       </aside>
     </>
